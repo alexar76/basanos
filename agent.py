@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import hmac
 import ipaddress
 import json
@@ -10,7 +11,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from basanos import CAPABILITY_ID, PRODUCT_ID, __version__
@@ -100,6 +101,27 @@ def _unique_object(pairs):
     return result
 
 
+# Validity of the two public discovery documents, stated in HTTP (RFC 9111 Cache-Control, RFC 5861
+# stale-if-error, weak ETag per RFC 9110): a hub reads these to decide how long it may keep serving
+# this node's catalogue when a re-read fails. Every other response stays no-store (middleware below).
+# Both documents are re-signed on every request, so the ETag leaves out the signature and the
+# generation time; it changes when what the document says changes.
+_STALE_IF_ERROR_S = 172800
+
+
+def _with_validity(request: Request, document: dict, max_age_s: int) -> Response:
+    content = {k: v for k, v in document.items() if k not in ("generated_at", "signature")}
+    digest = hashlib.sha256(json.dumps(content, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+                                       default=str).encode("utf-8")).hexdigest()
+    etag = f'W/"{digest}"'
+    headers = {"ETag": etag,
+               "Cache-Control": f"public, max-age={max_age_s}, stale-if-error={_STALE_IF_ERROR_S}"}
+    names = {part.strip().removeprefix("W/") for part in request.headers.get("if-none-match", "").split(",")}
+    if "*" in names or f'"{digest}"' in names:
+        return Response(status_code=304, headers=headers)
+    return JSONResponse(document, headers=headers)
+
+
 @app.middleware("http")
 async def request_boundary(request: Request, call_next):
     response = None
@@ -116,7 +138,8 @@ async def request_boundary(request: Request, call_next):
             )
     if response is None:
         response = await call_next(request)
-    response.headers["Cache-Control"] = "no-store"
+    if "cache-control" not in response.headers:  # the discovery documents set their own
+        response.headers["Cache-Control"] = "no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["X-Frame-Options"] = "DENY"
@@ -155,33 +178,37 @@ def health() -> dict:
 
 
 @app.get("/.well-known/ai-market.json")
-async def ai_market_well_known() -> JSONResponse:
+async def ai_market_well_known(request: Request) -> Response:
     """Federation entry point. Without this the hub crawler cannot discover this node, and
     a node outside the federated catalogue is invisible to signal-hunt (which derives its
     sources from it) and to the LOGOS assistant (which answers from the same live list)."""
-    return JSONResponse(
+    return _with_validity(
+        request,
         well_known(
             public_url=PUBLIC_URL,
             version=__version__,
             seed=SIGNER.seed,
             capability=CAPABILITY,
             key_path=DATA_DIR / "manifest_key_unused",
-        )
+        ),
+        60,
     )
 
 
 @app.get("/ai-market/v2/manifest")
-async def ai_market_manifest() -> JSONResponse:
+async def ai_market_manifest(request: Request) -> Response:
     """Signed catalogue row. The signature is over the HUB's canonical form, imported from
     aimarket-oracle-core rather than reimplemented — see basanos.federation."""
-    return JSONResponse(
+    return _with_validity(
+        request,
         manifest(
             public_url=PUBLIC_URL,
             version=__version__,
             seed=SIGNER.seed,
             capability=CAPABILITY,
             key_path=DATA_DIR / "manifest_key_unused",
-        )
+        ),
+        300,
     )
 
 
