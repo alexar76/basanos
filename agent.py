@@ -241,8 +241,8 @@ async def invoke(raw_request: Request, request: InvokeEnvelope) -> JSONResponse:
         await ingest_into(STORE)
     try:
         pack = scan(root_names=payload.roots, store=STORE, memos=MEMOS)
-    except ValueError as exc:
-        return JSONResponse({"detail": str(exc)}, status_code=400)
+    except ValueError:
+        return JSONResponse({"detail": "invalid scan request"}, status_code=400)
     return JSONResponse(
         {"success": True, "result": pack},
         headers={
