@@ -1,5 +1,6 @@
 """Branch coverage for detectors, intel fetch, ingest, scanner, and the API edge."""
 
+from urllib.parse import urlparse
 from __future__ import annotations
 
 import asyncio
@@ -177,7 +178,7 @@ def test_fetch_raw_posts_osv_and_gets_ghsa(monkeypatch):
             return False
 
         async def post(self, url, json=None):
-            assert "osv.dev" in url
+            assert urlparse(url).hostname == "osv.dev"
             return httpx.Response(
                 200,
                 json={"vulns": [{"id": "OSV-9", "summary": "Reentrancy vault", "details": "x"}]},
@@ -185,7 +186,7 @@ def test_fetch_raw_posts_osv_and_gets_ghsa(monkeypatch):
             )
 
         async def get(self, url):
-            assert "api.github.com" in url
+            assert urlparse(url).hostname == "api.github.com"
             assert self.headers.get("Authorization") == "Bearer ghs_test"
             return httpx.Response(
                 200,
