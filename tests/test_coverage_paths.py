@@ -1,11 +1,11 @@
 """Branch coverage for detectors, intel fetch, ingest, scanner, and the API edge."""
 
-from urllib.parse import urlparse
 from __future__ import annotations
 
 import asyncio
 import json
 from pathlib import Path
+from urllib.parse import urlparse
 
 import httpx
 import pytest
