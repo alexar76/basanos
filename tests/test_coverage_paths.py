@@ -178,7 +178,7 @@ def test_fetch_raw_posts_osv_and_gets_ghsa(monkeypatch):
             return False
 
         async def post(self, url, json=None):
-            assert urlparse(url).hostname == "osv.dev"
+            assert urlparse(url).hostname == "api.osv.dev"
             return httpx.Response(
                 200,
                 json={"vulns": [{"id": "OSV-9", "summary": "Reentrancy vault", "details": "x"}]},
