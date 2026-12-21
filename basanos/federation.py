@@ -95,6 +95,8 @@ def _protocol(*, public_url: str, version: str, seed: bytes,
         price_per_call_usd=capability["price_per_call_usd"],
         p50_latency_ms=DECLARED_P50_MS,
         success_rate_30d=DECLARED_SUCCESS_RATE,
+        # Sample requests a buyer might make (oracle_core >= 0.6.5): hubs rank search by them.
+        representative_queries=list(capability.get("representative_queries") or []),
     )
     spec = OracleSpec(
         name=capability["name"],

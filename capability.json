@@ -6,6 +6,7 @@
   "invoke_url": "http://127.0.0.1:9470/invoke",
   "publisher_id": "community",
   "price_per_call_usd": 0.02,
+  "representative_queries": ["check a Solidity contract before it holds money", "security assurance for a smart contract at a commit", "audit a contract for exploitable bugs"],
   "input_schema": {
     "type": "object",
     "properties": {
