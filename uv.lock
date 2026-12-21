@@ -25,7 +25,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "aimarket-oracle-core", extras = ["pqc"], specifier = ">=0.3" },
+    { name = "aimarket-oracle-core", extras = ["pqc"], specifier = ">=0.6.5" },
     { name = "cryptography", specifier = ">=50.0.2" },
     { name = "fastapi", specifier = ">=0.162.0" },
     { name = "httpx", specifier = ">=0.27" },
@@ -40,7 +40,7 @@ provides-extras = ["dev"]
 
 [[package]]
 name = "aimarket-oracle-core"
-version = "0.6.3"
+version = "0.6.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
@@ -49,9 +49,9 @@ dependencies = [
     { name = "pydantic" },
     { name = "uvicorn", extra = ["standard"] },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/2a/ec/ef21949e3f577e2895696bca7384c7ef6cbc9bcf59d414e7925c72418baf/aimarket_oracle_core-0.6.3.tar.gz", hash = "sha256:9406e60513915690eebc017751ebc8a1462c8fe77c53082bb502650e11c50ac7", size = 93839, upload-time = "2026-10-28T07:54:43.589Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e5/0c/aacd811cf08b5e598fab80afb94413b7c8a493c62b6c39c702d0943390f1/aimarket_oracle_core-0.6.5.tar.gz", hash = "sha256:ce7a082911b57cb2b4374d703a8c36b44a97501e59dc5160144c03e088b8372b", size = 95112, upload-time = "2026-12-21T09:29:33.351Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6a/5a/931411bcc414ee01246de30b3c4266ed184578033c9df29bdcd2db48362b/aimarket_oracle_core-0.6.3-py3-none-any.whl", hash = "sha256:17aa02dd2706354847e091d862a7682e502c9dff0ab58a4778607aaa07d68c49", size = 54777, upload-time = "2026-10-28T07:54:42.353Z" },
+    { url = "https://files.pythonhosted.org/packages/28/c5/18d3a002d243e83f01eca7f068bb8c33c364dcc35696e7e7aff3becf4289/aimarket_oracle_core-0.6.5-py3-none-any.whl", hash = "sha256:ff1ccc04403c52806c98836fe71cdb09f461e9dfabbea1b182e7ce3811755bd8", size = 55591, upload-time = "2026-12-21T09:29:32.142Z" },
 ]
 
 [package.optional-dependencies]
